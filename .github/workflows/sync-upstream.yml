@@ -1,0 +1,41 @@
+# Keeps this fork in step with the original, lineofflight/frankfurter: once a week (and on "Run workflow") GitHub
+# syncs main and go-port from it, exactly as the "Sync fork" button does. This file is the fork's only change.
+#
+# It needs a token, saved as the repository secret SYNC_TOKEN: the original often updates its own workflow files, and
+# GitHub's built-in per-run token may not change workflow files. A fine-grained personal access token limited to this
+# repository, with Contents: Read and write and Workflows: Read and write, is enough.
+#
+# A sync that can't be merged (the original rewrote its history, or a conflict) fails the run, and GitHub emails the
+# owner; nothing in the fork is changed or deleted then.
+name: Sync from Frankfurter
+
+on:
+  schedule:
+    - cron: '17 2 * * 0' # Sundays, 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync main and go-port from lineofflight/frankfurter
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The SYNC_TOKEN secret is missing (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          failed=0
+          for branch in main go-port; do
+            echo "── $branch"
+            if ! gh api -X POST "repos/$REPO/merge-upstream" -f branch="$branch"; then
+              echo "::error::Could not sync $branch from the original. Nothing was changed."
+              failed=1
+            fi
+          done
+          exit $failed
