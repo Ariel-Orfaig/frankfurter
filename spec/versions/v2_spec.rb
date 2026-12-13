@@ -290,15 +290,15 @@ describe Versions::V2 do
     assert_conform_schema(200)
   end
 
-  # BOA observes a daily fixing but releases a month of them at once, so its newest row can be weeks old with nothing
+  # HKMA observes a daily fixing but releases a month of them at once, so its newest row can be weeks old with nothing
   # missed. BOE publishes every day, so a row that old means the feed has stalled.
   it "carries a daily fixing published in arrears across the wait for the next batch" do
-    Rate.dataset.insert(dataset_key: "BOA", date: Date.today - 20, base: "EUR", quote: "DZD", mid: 145.0)
+    Rate.dataset.insert(dataset_key: "HKMA", date: Date.today - 20, base: "EUR", quote: "HKD", mid: 9.1)
 
-    get "/providers/boa/rates"
+    get "/providers/hkma/rates"
 
     _(last_response).must_be(:ok?)
-    row = json.find { |r| r["quote"] == "DZD" }
+    row = json.find { |r| r["quote"] == "HKD" }
 
     _(row).wont_be_nil
     _(row["date"]).must_equal((Date.today - 20).to_s)
@@ -411,6 +411,13 @@ describe Versions::V2 do
 
     _(last_response.status).must_equal(422)
     _(json["message"]).must_include("unknown parameter")
+  end
+
+  it "points format=csv at the .csv suffix" do
+    get "/rates?format=csv"
+
+    _(last_response.status).must_equal(422)
+    _(json["message"]).must_include("add .csv to the path")
   end
 
   it "returns 422 for expand=providers daily ranges longer than 5 years" do
@@ -1159,9 +1166,13 @@ describe Versions::V2 do
     def assert_alias(path, query = "", env = {})
       headers = ["Content-Type", "Content-Disposition", "cache-control", "ETag", "Vary"]
       sep = query.empty? ? "" : "&"
-      get("/#{path}?providers=ecb#{sep}#{query}", {}, env)
-      canonical = last_response
-      get(query.empty? ? "/providers/ecb/#{path}" : "/providers/ecb/#{path}?#{query}", {}, env)
+      # Freeze the clock so max-age can't tick over between the two requests
+      canonical = nil
+      Time.stub(:now, Time.now) do
+        get("/#{path}?providers=ecb#{sep}#{query}", {}, env)
+        canonical = last_response
+        get(query.empty? ? "/providers/ecb/#{path}" : "/providers/ecb/#{path}?#{query}", {}, env)
+      end
 
       _(last_response.status).must_equal(canonical.status)
       _(last_response.body).must_equal(canonical.body)

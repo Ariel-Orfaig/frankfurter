@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mauritius Revenue Authority (MRA) as a data provider. (#858)
+- Uganda Revenue Authority (URA) as a data provider. (#859)
+- Central Bank of Iran (CBIIR) as a data provider. (#851)
+- Bank of the Lao P.D.R. (BOL) as a data provider. (#383)
+- Royal Monetary Authority of Bhutan (RMA) as a data provider. (#456)
+- Banque Centrale de la République de Guinée (BCRG) as a data provider. (#413)
+- Bulgarian National Bank (BNB) as a data provider. (#833)
+- Central Bank of Libya (CBL) as a data provider. (#394)
+- Central Bank of the UAE (CBUAE) as a data provider. (#243)
+- Banco Central de Honduras (BCH) as a data provider. (#302)
+- Central Bank of Barbados (CBB) as a data provider. (#443)
+- New Zealand Customs Service (NZCS) as a data provider. (#834)
+- Bank of Uganda (BOU) as a data provider. (#374)
+- Banco Central de la República Dominicana (BCRD) as a data provider. (#303)
+- Central Bank of Belize (CBBZ) as a data provider. (#451)
+- Bank of Albania (BSH) as a data provider. (#371)
+- Banco Central de Nicaragua (BCN) as a data provider. (#300)
+- Banco Central de Reserva del Perú (BCRP) as a data provider. (#607)
+- Barbadian dollar (BBD), Belize dollar (BZD) and São Tomé and Príncipe dobra (STN) pegs. (#443, #451, #412)
 - Cash and banknote rates as datasets `TCMB.BANKNOTE`, `DAB.CASH` and `BCT.BUREAU`. (#803)
 - Central Board of Indirect Taxes and Customs (CBIC) as a data provider. (#789)
 - National Bank of Serbia (NBS) as a data provider. (#301)
@@ -18,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bangladesh Bank (BB) as a data provider. (#365)
 - Bank of Ghana (BOG) as a data provider. (#369)
 - Saudi Central Bank (SAMA) as a data provider. (#248)
+- Banco de Cabo Verde (BCVCV) as a data provider. (#401)
+- Banco Central de São Tomé e Príncipe (BCSTP) as a data provider. (#412)
 - `type` on currencies: `currency`, `metal` or `crypto`.
 - `datasets` on providers, each with its own coverage and health, such as NBP's Table A and B. (#797)
 - `providers=` takes dataset keys, such as `NBP.B`. (#797)
@@ -28,14 +49,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `format=csv` returns 422 with a pointer to the `.csv` path suffix.
 - Rates under 0.0001 come as plain decimals (0.000038749) rather than in exponent notation (3.8749e-05), in JSON and
   CSV.
 - The first boot after upgrading a self-hosted install from before 2.6.1 rebuilds coverage, rollups and blends. (#797)
 - A base the selected providers never quote returns 422 rather than an empty list.
+- CBC's TWD rate updates daily instead of in monthly batches. (#845)
+- Bank of Algeria (BOA) rates daily rather than monthly, with MRU. (#844)
 
 ### Fixed
 
 - Weekly buckets (`group=week`) use ISO weeks dated on Monday. (#818)
+- Central Bank of The Gambia JPY, DKK, NOK, SEK and XOF rates. (#849)
 - Bank Indonesia rates after its site redesign, and its JPY rates, published per 100 yen.
 - Bank of Algeria archive renamed with a prefix.
 - Rates below 1 keep five significant figures. Fixed decimals cut small values to one or two digits, and IRR to USD
