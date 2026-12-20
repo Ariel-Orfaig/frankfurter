@@ -24,7 +24,7 @@ class Provider < Sequel::Model(:providers)
   plugin :static_cache
 
   # Reviewed non-currency labels remain available in provider history without triggering unknown-currency alerts.
-  NON_CURRENCY_CODES = { "NB" => ["I44", "TWI"], "RBA" => ["FXRTWI"] }.freeze
+  NON_CURRENCY_CODES = { "NB" => ["I44", "TWI"], "RBA" => ["FXRTWI"], "RBNZ" => ["TWI"] }.freeze
 
   # A fetched batch is ingested a slice at a time, each in its own transaction. A quarter of a provider's daily history
   # refreshes one blend chunk and holds the write lock well under the busy timeout; a year held it for minutes.
@@ -165,6 +165,11 @@ class Provider < Sequel::Model(:providers)
     Adapters.const_get(key)
   end
 
+  # Cache tags of the API versions that serve this provider's rates. V1 serves ECB alone.
+  def cache_tags
+    key == "ECB" ? ["v1", "v2"] : ["v2"]
+  end
+
   def start_date
     (currency_coverages + currency_exclusions).map { |c| c.start_date.to_s }.min
   end
@@ -220,7 +225,7 @@ class Provider < Sequel::Model(:providers)
         next if inserted.zero?
 
         # Purge stays last: purging before the blend refresh commits would let the edge re-cache stale blends.
-        Cache.purge_debounced
+        Cache.purge_debounced(*cache_tags)
         db.run("PRAGMA optimize")
       end
     end
